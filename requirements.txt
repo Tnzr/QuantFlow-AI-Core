@@ -14,3 +14,5 @@ gym>=0.21.0  # For RL
 stable-baselines3>=1.0.0  # RL library
 pytest>=6.2.0  # Testing
 jupyter>=1.0.0  # Notebooks
+ta>=0.10.0  # Technical analysis indicators
+pyarrow>=5.0.0  # For Parquet support

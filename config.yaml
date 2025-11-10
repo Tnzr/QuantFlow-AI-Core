@@ -1,0 +1,26 @@
+# Config for QuantFlow-AI-Core Data Pipeline
+universe:
+  # Broad selection of stocks; can be expanded
+  tickers: ["AAPL", "GOOGL", "AMZN", "NVDA", "NFLX", "UNH", "JPM", "V", "XOM", "DUK", "WMT", "CAT", "SPY"]
+  # Or use sectors: ["technology", "healthcare", "finance"] but for now, explicit tickers
+
+data:
+  period: "60d"  # For intraday intervals (<1d), yfinance limits to ~60 days; use "2y" for daily+
+  interval: "15m"  # Options: 1m, 2m, 5m, 15m, 30m, 60m, 90m, 1h, 1d, 5d, 1wk, 1mo, 3mo
+  include_fundamentals: true
+  include_options: false  # Expensive, set to true if needed
+  include_news: true
+  include_holders: true
+
+features:
+  compute_indicators: true  # SMA, EMA, RSI, etc.
+  compute_seasonality: true  # DOY, DOW
+  compute_sentiment: false  # Placeholder for later
+
+output:
+  format: "parquet"  # csv or parquet
+  directory: "data"
+
+quantflow_integration:
+  use_quantflow_db: false  # If true, try to load from QuantFlow DB first
+  db_path: "../quantflow.db"  # Relative path if using submodule

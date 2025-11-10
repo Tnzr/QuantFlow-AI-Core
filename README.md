@@ -23,10 +23,11 @@ Built on yfinance data and QuantFlow's screening capabilities, this repo enables
 - **Reinforcement Learning**: Live trading policy learning.
 - **Visualization**: Forward pass analysis and backtrading simulations.
 
-## Installation
+## Quick Start
 
 ### Prerequisites
-- Python 3.8+
+- Python 3.11+
+- CUDA-compatible GPU (recommended)
 - QuantFlow (for data integration)
 
 ### Setup
@@ -49,11 +50,51 @@ Built on yfinance data and QuantFlow's screening capabilities, this repo enables
 
 ## Usage
 
-### Data Integration
-- Export data from QuantFlow DB to CSV using the provided scripts.
-- Run feature engineering for indicators and seasonality.
+### Data Pipeline
+The data pipeline supports both standalone yfinance fetching and QuantFlow DB integration.
 
-### Training
+#### Standalone Mode (Default)
+Fetch data directly from yfinance with comprehensive features:
+```bash
+python scripts/export_data.py --config config.yaml --output data
+```
+
+Data will be saved in interval-specific subdirectories (e.g., `data/data_15min/` for 15m intervals).
+
+#### Current Dataset
+- **13 Major Stocks**: AAPL, GOOGL, AMZN, NVDA, NFLX, UNH, JPM, V, XOM, DUK, WMT, CAT, SPY
+- **15-minute intervals** over 60 days (~1,541 bars per ticker)
+- **19 Features** per timestep: OHLCV + 14 technical indicators + seasonality
+- **Storage**: Compressed Parquet format for efficient ML training
+
+#### QuantFlow Integration
+If QuantFlow DB is available, export existing data:
+- Set `quantflow_integration.use_quantflow_db: true` in `config.yaml`
+- Run the same command; it will fall back to DB export if yfinance fails
+
+#### Configuration
+Edit `config.yaml` to customize:
+- Universe of tickers
+- Data period and interval
+- Features to include (fundamentals, options, news, holders)
+- Indicator and seasonality computation
+
+### Training Pipeline
+
+#### DataLoader
+```python
+from src.dataloader import get_dataloaders
+
+# Load data with time series sequences
+train_loader, val_loader, test_loader = get_dataloaders(
+    data_path='data/data_15min/combined_history.parquet',
+    window_size=60,  # 60 time steps input
+    forecast_horizons=[1, 5, 15],  # Predict 1, 5, 15 steps ahead
+    batch_size=32
+)
+```
+
+#### Model Training
 - Use the Dataloader for sampling.
 - Train models with forecasting backtrading loss.
 - Visualize results with the dashboard.
@@ -62,6 +103,25 @@ Built on yfinance data and QuantFlow's screening capabilities, this repo enables
 - Integrate sentiment with FinBERT.
 - Add LLM reasoning via MCP.
 - Train RL agents for live trading.
+
+## Project Status
+
+### ✅ Completed
+- **Data Pipeline**: Complete yfinance integration with Parquet storage
+- **PyTorch Stack**: CUDA 12.1 support, ONNX, transformers, experiment tracking
+- **DataLoader**: Multi-ticker time series support with sliding windows
+- **Infrastructure**: Git submodule setup, comprehensive requirements
+
+### 🚧 In Progress
+- **Baseline Models**: TemporalCNN, LSTM implementations
+- **Training Pipeline**: MLflow/W&B integration, hyperparameter tuning
+- **Evaluation**: Backtesting framework, risk metrics
+
+### 📋 Next Steps
+- Implement core ML models and training loops
+- Set up experiment tracking and model registry
+- Develop live inference capabilities
+- Add sentiment analysis and LLM integration
 
 ## Development Plan
 
